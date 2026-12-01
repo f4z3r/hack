@@ -85,7 +85,7 @@ context("Hyprland", function()
         },
         "reserved": [0, 24, 0, 0],
         "scale": 1,
-        "transform": 0,
+        "transform": 1,
         "focused": false,
         "dpmsStatus": true,
         "vrr": false,
@@ -121,21 +121,19 @@ context("Hyprland", function()
       assert.are.equal(2, mon.id)
       assert.are.equal(2560, mon.resolution.x)
       assert.are.equal("DP-2", mon.name)
-      assert.are.equal(false, mon.flipped)
+      assert.are.equal(true, mon.flipped)
     end)
 
-    it("can be moved to the right", function()
+    it("correctly reports the width", function()
       local monitors = monitor.Monitor:from_hyprctl(json)
-      local position = monitors[2]:right_of(monitors[1])
-      assert.are.equal(2880, position.x)
-      assert.are.equal(0, position.y)
+      local w = monitors[1]:width()
+      assert.are.equal(2880, w)
     end)
 
-    it("can be moved above", function()
+    it("correctly reports the height", function()
       local monitors = monitor.Monitor:from_hyprctl(json)
-      local position = monitors[2]:above(monitors[1])
-      assert.are.equal(0, position.x)
-      assert.are.equal(-1440, position.y)
+      local h = monitors[2]:height()
+      assert.are.equal(2560, h)
     end)
   end)
 end)

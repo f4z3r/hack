@@ -66,36 +66,16 @@ function Monitor:mode()
   return self.resolution:to_string("x")
 end
 
----Compute the position this monitor if placed left of another monitor
----@param other hack.hypr.Monitor The other monitor
----@return hack.utils.Vector
-function Monitor:left_of(other)
-  local width = (self.flipped and self.resolution.y or self.resolution.x) / self.scale
-  return other.position:add(-width, 0)
+---Compute the width of this monitor.
+---@return number
+function Monitor:width()
+  return (self.flipped and self.resolution.y or self.resolution.x) / self.scale
 end
 
----Compute the position this monitor if placed right of another monitor
----@param other hack.hypr.Monitor The other monitor
----@return hack.utils.Vector
-function Monitor:right_of(other)
-  local width = (other.flipped and other.resolution.y or other.resolution.x) / other.scale
-  return other.position:add(width, 0)
-end
-
----Compute the position this monitor if placed above another monitor
----@param other hack.hypr.Monitor The other monitor
----@return hack.utils.Vector
-function Monitor:above(other)
-  local height = (self.flipped and self.resolution.x or self.resolution.y) / self.scale
-  return other.position:add(0, -height)
-end
-
----Compute the position this monitor if placed below another monitor
----@param other hack.hypr.Monitor The other monitor
----@return hack.utils.Vector
-function Monitor:below(other)
-  local height = (other.flipped and other.resolution.x or other.resolution.y) / other.scale
-  return other.position:add(0, height)
+---Compute the height of this monitor.
+---@return number
+function Monitor:height()
+  return (self.flipped and self.resolution.x or self.resolution.y) / self.scale
 end
 
 ---Apply some position to the monitor. This will actually move the monitor.
@@ -103,8 +83,14 @@ end
 function Monitor:apply_position(pos)
   self.position = pos
   local position = string.format("%dx%d", self.position.x, self.position.y)
-  local _, status =
-    proc.run(string.format([[hyprctl eval 'hl.monitor({ output = "%s", position = "%s"})']], self.name, position))
+  local _, status = proc.run(
+    string.format(
+      [[hyprctl eval 'hl.monitor({ output = "%s", position = "%s", mode = "%s"})']],
+      self.name,
+      position,
+      self:mode()
+    )
+  )
   log:assert(
     status == 0,
     "failed to set position of monitor",

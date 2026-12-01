@@ -18,41 +18,32 @@ function M.register_command(p)
 
   parser:argument("monitor", "The monitor to act on."):args("?")
   parser:mutex(
-    parser:option("--left-of", "Move the monitor to the left of another monitor."),
-    parser:option("--right-of", "Move the monitor to the right of another monitor."),
-    parser:option("--above", "Move the monitor above another monitor."),
-    parser:option("--below", "Move the monitor below another monitor."),
     parser:option("--scale", "Scale the monitor to some value."),
     parser:option("--mode", "Set mode for the monitor."),
     parser:option("--pad", "Set a padding for windows of the monitor."),
     parser:option("--mirror", "Mirror into another monitor, the target monitors resolution is preserved"),
     parser:flag("--center", "Center the screen."),
     parser:flag("--reset", "Reset configuration for monitors."),
-    parser:flag("--modes", "Display the modes of the monitor.")
+    parser:flag("--modes", "Display the modes of the monitor."),
+    parser:flag(
+      "--arrange",
+      "Arrange monitors as provided by the argument. In this case the monitor argument should be a comma-separated "
+        .. "list of monitors that will be arranged in the order provided from left to right. The integrated monitor "
+        .. "needs to be part of the list."
+    )
   )
-end
-
-local function move(source, target, options)
-  local pos
-  if options.left_of then
-    pos = source:left_of(target)
-  elseif options.right_of then
-    pos = source:right_of(target)
-  elseif options.below then
-    pos = source:below(target)
-  elseif options.above then
-    pos = source:above(target)
-  end
-  log:info("new computed position", "monitor", source.name, "position", pos:to_string("x"))
-  source:apply_position(pos)
 end
 
 ---Execute monitor command.
 ---@param options table Options provided to this command.
 function M.execute(options)
+  if options.arrange then
+    hypr.arrange_monitors(options.monitor)
+    return
+  end
   local monitors = hypr.get_monitors()
   local source, target
-  local target_name = options.left_of or options.right_of or options.above or options.below or options.mirror
+  local target_name = options.mirror
   for _, monitor in ipairs(monitors) do
     if monitor.name == options.monitor then
       source = monitor
@@ -60,11 +51,7 @@ function M.execute(options)
       target = monitor
     end
   end
-  if options.left_of or options.right_of or options.above or options.below then
-    log:assert(source, "could not find source monitor", "monitor", options.monitor)
-    log:assert(target, "could not find target monitor", "monitor", target_name)
-    move(source, target, options)
-  elseif options.center then
+  if options.center then
     log:debug("centering monitor", "monitor", options.monitor)
     log:assert(source, "could not find source monitor", "monitor", options.monitor)
     source:apply_position(utils.Vector:new(0, 0))
